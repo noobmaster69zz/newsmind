@@ -25,6 +25,9 @@ ID_LEN = 12        # short ids keep the file small; seed.py rebuilds the full id
 
 def build(conn) -> dict:
     market = prices.series(conn, prices.MARKET)
+    if not market:
+        raise SystemExit("No market prices in the database: run `python -m backend.prices` first. "
+                         "Refusing to publish a snapshot in which every call is unscored.")
     closes = {t: prices.series(conn, t) for t in companies()}
     blank = {"right": 0, "wrong": 0, "flat": 0, "early": 0, "unscored": 0}
     tally = {**blank, "d1": dict(blank), "d5": dict(blank)}

@@ -8,6 +8,7 @@ Run:  python -m backend.prices
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 
 from backend.agents.entity import companies
@@ -18,21 +19,62 @@ WINDOWS = (1, 5)         # fixed horizons, in trading days
 FLAT_BAND = 0.5          # percentage points: moves inside this band count as "flat", not right or wrong
 
 
+MARKET_FALLBACK = "^GSPC"  # the S&P 500 index itself, used if the SPY fund's prices do not come back
+RETRIES = 3
+
+
+def _rows(frame, ticker: str) -> list[tuple]:
+    frame = frame.dropna(subset=["Close"])
+    return [(ticker, day.strftime("%Y-%m-%d"), float(bar["Close"]), float(bar["Open"]), float(bar["High"]),
+             float(bar["Low"])) for day, bar in frame.iterrows()]
+
+
 def fetch(conn, period: str = "1y") -> int:
-    """Pull a year of daily bars (open, high, low, close) for every tracked ticker plus the market."""
+    """Pull a year of daily bars (open, high, low, close) for every tracked ticker plus the market.
+
+    Yahoo Finance sometimes drops a ticker from a batch download without raising an error.
+    Missing tickers are retried one at a time. The market series is essential, since every
+    call is judged against it, so if it still cannot be fetched this raises instead of letting
+    the export publish a scorecard in which every call is unscored.
+    """
+    import time
+
     import yfinance as yf  # imported lazily: only this step needs it
 
-    tickers = sorted(companies()) + [MARKET]
-    bars = yf.download(tickers, period=period, interval="1d", auto_adjust=True, progress=False)
-    rows = []
-    for ticker in bars["Close"].columns:
-        frame = bars.xs(ticker, axis=1, level=1).dropna(subset=["Close"])
-        for day, bar in frame.iterrows():
-            rows.append((ticker, day.strftime("%Y-%m-%d"), float(bar["Close"]),
-                         float(bar["Open"]), float(bar["High"]), float(bar["Low"])))
-    conn.executemany("INSERT OR REPLACE INTO price (ticker, day, close, open, high, low) VALUES (?,?,?,?,?,?)", rows)
+    log = logging.getLogger("newsmind.prices")
+    wanted = sorted(companies()) + [MARKET]
+    rows: dict[str, list[tuple]] = {}
+    batch = yf.download(wanted, period=period, interval="1d", auto_adjust=True, progress=False)
+    for ticker in getattr(batch.get("Close"), "columns", []):
+        got = _rows(batch.xs(ticker, axis=1, level=1), ticker)
+        if got:
+            rows[ticker] = got
+
+    for ticker in [t for t in wanted if t not in rows]:
+        sources = [ticker] + ([MARKET_FALLBACK] if ticker == MARKET else [])
+        for source in sources:
+            for attempt in range(RETRIES):
+                frame = yf.download(source, period=period, interval="1d", auto_adjust=True, progress=False,
+                                    multi_level_index=False)
+                got = _rows(frame, ticker) if not frame.empty else []
+                if got:
+                    rows[ticker] = got
+                    if source != ticker:
+                        log.warning("%s missing: used %s in its place", ticker, source)
+                    break
+                time.sleep(2 * (attempt + 1))
+            if ticker in rows:
+                break
+        if ticker not in rows:
+            log.warning("no prices for %s after %d tries", ticker, RETRIES)
+
+    if MARKET not in rows:
+        raise RuntimeError("Market prices (SPY) could not be fetched, so calls cannot be checked. "
+                           "Stopping so the last good snapshot stays live.")
+    flat = [r for group in rows.values() for r in group]
+    conn.executemany("INSERT OR REPLACE INTO price (ticker, day, close, open, high, low) VALUES (?,?,?,?,?,?)", flat)
     conn.commit()
-    return len(rows)
+    return len(flat)
 
 
 def bars(conn, ticker: str) -> list[list]:

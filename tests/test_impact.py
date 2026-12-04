@@ -74,10 +74,13 @@ def test_snapshot_round_trip_keeps_claude_results(tmp_path):
                   (news_id, "CVX", "up", "medium", "Same input.", "indirect", "oil climbs", "Oil falls back."))
     first.execute("INSERT INTO brief (key, body, source_hash, model) VALUES ('XOM', '{\"brief\": \"b\"}', 'h', 'm')")
     first.commit()
+    market_row = "INSERT INTO price (ticker, day, close, open, high, low) VALUES ('SPY', '2023-11-13', 1, 1, 1, 1)"
+    first.execute(market_row)  # the export refuses to run without market prices
     snapshot = build(first)
 
     second = db.connect(tmp_path / "b.db")
     assert seed(second, snapshot) == {"stories": 1, "sentiment": 1, "impact": 1, "briefs": 1}
+    second.execute(market_row)
     again = build(second)
     assert again["stories"] == snapshot["stories"]
     assert again["briefs"]["XOM"]["brief"] == "b" and again["briefs"]["XOM"]["hash"] == "h"
@@ -112,3 +115,10 @@ def test_judge_reports_fixed_windows():
     assert check["d5"]["status"] == "wrong" and check["d5"]["to"] == "2026-11-07"
     # Only two trading days after the story: the 5-day window is not due yet.
     assert judge("up", "2026-11-06T22:00:00+00:00", stock, market)["d5"]["status"] == "early"
+
+
+def test_export_refuses_without_market_prices(tmp_path):
+    import pytest
+
+    with pytest.raises(SystemExit):
+        build(db.connect(tmp_path / "empty.db"))
