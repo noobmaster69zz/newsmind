@@ -58,13 +58,20 @@
     return `${line('After 1 trading day', check.d1)} ${line('After 5 trading days', check.d5)}`;
   }
 
-  function showScore(card) {
+  // The track record covers every call since the archive began, not just the stories on screen.
+  function showScore(card, history) {
     const el = $('#score');
     if (!card || !(card.right + card.wrong + card.flat)) { el.textContent = "Claude's calls have not been checked against prices yet."; return; }
-    const text = `Claude's calls so far: ${card.right} right, ${card.wrong} wrong, ${card.flat} too close to call.`;
+    const fmt = (n) => n.toLocaleString();
+    const pct = (w) => (w.right + w.wrong ? Math.round((100 * w.right) / (w.right + w.wrong)) : null);
+    const since = history && history.since ? ` since ${fmtDay.format(new Date(`${history.since}T12:00:00Z`))}` : '';
+    const text = `Claude's calls${since}: ${fmt(card.right)} right, ${fmt(card.wrong)} wrong, ${fmt(card.flat)} too close to call.`;
     el.textContent = `${text} Not advice.`;
-    const d1 = card.d1 ? ` On a fixed 1-day window: ${card.d1.right} right, ${card.d1.wrong} wrong. On 5 days: ${card.d5.right} right, ${card.d5.wrong} wrong, ${card.d5.early} not due yet.` : '';
-    $('#introScore').textContent = `${text} Another ${card.early} are too early to check.${d1}`;
+    const d5 = card.d5 && pct(card.d5) != null
+      ? ` Five trading days after the story: ${fmt(card.d5.right)} right and ${fmt(card.d5.wrong)} wrong (${pct(card.d5)}% of decided calls), ${fmt(card.d5.early)} not due yet.` : '';
+    const d1 = card.d1 && pct(card.d1) != null ? ` After one trading day: ${pct(card.d1)}% right.` : '';
+    const scope = history ? ` That covers ${fmt(history.calls)} calls on ${fmt(history.stories)} stories.` : '';
+    $('#introScore').textContent = `${text}${scope}${d1}${d5}`;
   }
 
   const TONE_RGB = { positive: '6,182,212', negative: '224,82,122', neutral: '170,174,182', unscored: '170,174,182' };
@@ -97,7 +104,7 @@
       state.market = data.market || null;
       state.briefs = data.briefs || {};
       state.prices = data.prices || {};
-      showScore(data.scorecard);
+      showScore(data.scorecard, data.history);
       for (const s of state.all) {
         s.time = Date.parse(s.publishedAt);
         for (const t of s.tickers) {
@@ -152,7 +159,7 @@
       const next = fresh.get(st.id);
       if (next && next.impact) st.impact = next.impact;
     }
-    showScore(data.scorecard);
+    showScore(data.scorecard, data.history);
     state.pulled = new Date(data.generatedAt);
     showAge();
     const story = state.list[state.active];
@@ -544,7 +551,7 @@
         el.className = `co ${toneClass(moodLabel(state.mood.get(t)))}`;
         el.dataset.t = t;
         el.setAttribute('aria-pressed', 'false');
-        el.setAttribute('aria-label', `${company.name}. Show only ${company.name} stories in the wire`);
+        el.setAttribute('aria-label', `${company.name}. Open its profile`);
         const sym = document.createElement('span');
         sym.className = 'co-sym';
         sym.textContent = t;
@@ -1275,8 +1282,13 @@
     const COLORS = { up: '#06B6D4', down: '#E0527A', none: '#9AA0A8' };
     const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12]];
 
-    const loadBars = () => (barsPromise = barsPromise || fetch('data/bars.json', { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : { bars: {} })).then((d) => d.bars || {}).catch(() => ({})));
+    const getJson = (url, empty) => fetch(url, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : empty)).catch(() => empty);
+    const loadBars = () => (barsPromise = barsPromise || Promise.all([
+      getJson('data/bars.json', { bars: {} }), getJson('data/marks.json', { news: {}, record: {} }),
+    ]).then(([b, m]) => { marks = m; return b.bars || {}; }));
+    let marks = { news: {}, record: {} };
+    const onScreen = () => new Set(state.all.map((st) => st.id));
 
     const el = (tag, cls, text) => {
       const n = document.createElement(tag);
@@ -1293,15 +1305,15 @@
       return days.find((d) => (afterClose ? d > date : d >= date)) || null;
     }
 
+    // Every story ever archived for this company, not just the ones currently on the wire.
     function newsByDay(t, days) {
       const byDay = new Map();
-      for (const story of state.all) {
-        const effect = ((story.impact || {}).effects || []).find((e) => e.ticker === t);
-        if (!story.tickers.includes(t) && !effect) continue;
+      for (const [publishedAt, headline, url, source, direction, id] of marks.news[t] || []) {
+        const story = { id, headline, url, source, publishedAt };
         const day = landingDay(story, days);
         if (!day) continue;
         if (!byDay.has(day)) byDay.set(day, []);
-        byDay.get(day).push({ story, effect });
+        byDay.get(day).push({ story, effect: direction ? { direction } : null });
       }
       return byDay;
     }
@@ -1420,6 +1432,7 @@
           tip.style.top = `${Math.max(param.point.y - 30, 4)}px`;
         });
 
+        const visible = onScreen();
         function listDay(day) {
           const items = headlinesFor(day);
           list.replaceChildren();
@@ -1431,10 +1444,13 @@
             const head = story.url ? el('a', 'pv-head', story.headline) : el('span', 'pv-head', story.headline);
             if (story.url) { head.href = story.url; head.target = '_blank'; head.rel = 'noopener noreferrer'; }
             const meta = el('p', 'pv-meta', `${story.source}, ${fmtTime.format(new Date(story.publishedAt))}. ${call}`);
-            const show = el('button', 'pv-show', 'Show in the wire');
-            show.type = 'button';
-            show.dataset.story = story.id;
-            row.append(head, meta, show);
+            row.append(head, meta);
+            if (visible.has(story.id)) {  // older stories have left the wire; the article link still works
+              const show = el('button', 'pv-show', 'Show in the wire');
+              show.type = 'button';
+              show.dataset.story = story.id;
+              row.append(show);
+            }
             list.append(row);
           }
         }
@@ -1448,7 +1464,7 @@
         });
 
         const latest = markers.length ? markers[markers.length - 1].id : null;
-        const focus = effect && byDay.size ? [...byDay].find(([, items]) => items.some((i) => i.effect === effect)) : null;
+        const focus = effect && byDay.size ? [...byDay].find(([, items]) => items.some((i) => i.story.id === state.shown)) : null;
         if (focus || latest) listDay(focus ? focus[0] : latest);
         note.textContent = markers.length
           ? `Each marker is a trading day with news about ${t} (${markers.length} so far). ` +
@@ -1463,7 +1479,7 @@
       if (chart) { chart.remove(); chart = null; }
     }
 
-    return { build, clear };
+    return { build, clear, record: () => loadBars().then(() => marks.record) };
   })();
 
   /* ---------- Blip: the assistant that reads Claude's saved analysis back ----------
@@ -1720,6 +1736,13 @@
       stat('News tone', avg == null ? 'Not scored' : `${moodLabel(avg)} (${signed(avg)})`);
       stat('Stories naming it', String(own.length));
       stat('Claude calls on it', `${calls.length}, ${right} right and ${wrong} wrong so far`);
+      const callsCell = stats.lastElementChild;
+      priceView.record().then((all) => {
+        const r = all[t];
+        if (!r || !callsCell.isConnected) return;
+        const d5 = r.d5right + r.d5wrong ? `; after five trading days ${r.d5right} right and ${r.d5wrong} wrong` : '';
+        callsCell.textContent = `${r.calls.toLocaleString()} since the archive began: ${r.right} right and ${r.wrong} wrong so far${d5}`;
+      });
       out.append(stats);
 
       // Compare mode: put a second company beside this one.

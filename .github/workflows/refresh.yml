@@ -24,7 +24,7 @@ jobs:
       FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       NEWSMIND_PROMPTS: ${{ secrets.NEWSMIND_PROMPTS }}
-      NEWSMIND_MAX_CALLS: "150" # ceiling on Claude calls per run
+      NEWSMIND_MAX_CALLS: "400" # ceiling on Claude calls per run (Haiku: well under a cent each)
       HF_HOME: ${{ github.workspace }}/.hf
     steps:
       - uses: actions/checkout@v4
@@ -56,7 +56,7 @@ jobs:
         run: |
           git config user.name "newsmind-bot"
           git config user.email "newsmind-bot@users.noreply.github.com"
-          git add frontend/data/events.json frontend/data/bars.json
+          git add frontend/data/events.json frontend/data/bars.json frontend/data/marks.json data/archive
           git diff --cached --quiet || git commit -m "Refresh the wire snapshot"
           git push
 

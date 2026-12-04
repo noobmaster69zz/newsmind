@@ -48,8 +48,9 @@ Finnhub ──> ingest ──> SQLite ──> FinBERT ──> Claude ──> exp
 | Tone | `backend/agents/sentiment.py` | FinBERT scores each headline from -1 (negative) to +1 (positive) |
 | Impact | `backend/agents/impact.py` | Claude returns up to four affected companies per story with a direction, a confidence and a one-line reason, plus a brief per company and a digest of the wire |
 | Check | `backend/prices.py` | Pulls daily closes with yfinance and marks each of Claude's calls right, wrong, too close to call or too early, measured against the S&P 500 over the same days, both since the story and at fixed 1-day and 5-day windows |
-| Export | `backend/export_site_data.py` | Writes the snapshot the site reads |
-| Seed | `backend/seed.py` | Loads the last snapshot into an empty database so nothing is processed twice |
+| Export | `backend/export_site_data.py` | Writes the files the site reads: the newest stories (`events.json`), a year of daily prices (`bars.json`) and every story per company for the chart markers (`marks.json`) |
+| Archive | `backend/archive.py` | Keeps every story and Claude read in monthly files under `data/archive/`, so the track record covers the whole history, not just what is on screen |
+| Seed | `backend/seed.py` | Loads the archive and the last snapshot into an empty database, so nothing is processed or paid for twice |
 | Site | `frontend/` | Plain HTML, CSS and JavaScript with no build step |
 
 ### The database
@@ -77,9 +78,16 @@ The key never reaches the website. Anything in `frontend/` is public, so the pag
 
 A brief is only rewritten when the set of stories behind it changes, and a story is only read once, so a normal run pays for new headlines only.
 
-## Current snapshot
+## Track record
 
-At the time of writing the site holds 277 stories from Reuters, CNBC, Yahoo and others. 201 of them name at least one of the 35 tracked companies. FinBERT reads 145 as neutral, 75 as negative and 57 as positive. Claude (Haiku 5.5) has read all 277 and written 33 company briefs and one market digest.
+Every call Claude makes is kept and checked against the stock's move relative to the S&P 500. As of 4 December 2026 the archive holds 5,006 stories since 11 November and 7,165 company calls:
+
+| Window | Right | Wrong | Right, of decided calls |
+|---|---|---|---|
+| One trading day after the story | 1,920 | 1,613 | 54% |
+| Five trading days after the story | 1,708 | 1,531 | 53% |
+
+Calls inside half a percentage point of the market count as too close to call, and "mixed" calls have no single direction to check. This is a small sample over a few weeks, so read it as a sanity check rather than proof. The live figures are on the site under "How to read this".
 
 ## Run it yourself
 
@@ -97,7 +105,7 @@ python -m http.server 5178 --directory frontend
 
 Then open http://localhost:5178. Without an Anthropic key the impact step skips itself and the rest still works.
 
-Tests: `python -m pytest tests` (14 tests, no network, no API key needed).
+Tests: `python -m pytest tests` (no network and no API key needed).
 
 ## Automation
 
@@ -117,7 +125,8 @@ The wording sent to Claude is kept out of this repository. The code ships with a
 - **Feeds lie about relevance.** Finnhub's company feeds include general market round-ups, so a story from the Boeing feed is only tagged Boeing if its text actually names Boeing.
 - **A model's output is data, so validate it.** Claude's reply is constrained by a JSON schema, and then filtered again in code: unknown tickers, repeats and invalid values are dropped before anything is stored.
 - **Secrets shape the architecture.** Wanting a clickable assistant on a public page, without exposing a key, is what pushed the design towards saved analysis and a scheduled job.
-- **State between runs has to live somewhere.** The scheduled job starts with an empty database, so the exported snapshot doubles as its memory.
+- **State between runs has to live somewhere.** The scheduled job starts with an empty database, so a permanent archive in the repository is its memory. An early version only kept the newest 400 stories, which quietly threw away the track record every two days.
+- **Fail loudly on bad inputs.** When Yahoo Finance once returned no S&P 500 prices, every call went unscored and the site showed zero. The pipeline now retries, falls back to the index itself, and stops rather than publish a broken snapshot.
 - **Animation should run on time, not frames.** Tying movement to elapsed time keeps it the same speed on 60 Hz and 120 Hz screens.
 
 ## Limits and what comes next

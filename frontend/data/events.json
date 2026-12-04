@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T21:40:34+00:00",
+ "generatedAt": "2026-12-04T07:39:12+00:00",
  "companies": {
   "AAPL": {
    "name": "Apple",
@@ -662,25 +662,33 @@
   }
  },
  "scorecard": {
-  "right": 100,
-  "wrong": 84,
-  "flat": 33,
+  "right": 2090,
+  "wrong": 1903,
+  "flat": 282,
   "early": 2,
-  "unscored": 182,
+  "unscored": 2888,
   "d1": {
-   "right": 101,
-   "wrong": 64,
-   "flat": 52,
+   "right": 1920,
+   "wrong": 1613,
+   "flat": 742,
    "early": 2,
-   "unscored": 182
+   "unscored": 2888
   },
   "d5": {
-   "right": 0,
-   "wrong": 0,
-   "flat": 0,
-   "early": 401,
-   "unscored": 0
+   "right": 1708,
+   "wrong": 1531,
+   "flat": 296,
+   "early": 1302,
+   "unscored": 2328
   }
+ },
+ "history": {
+  "stories": 5006,
+  "calls": 7165,
+  "since": "2026-11-11"
+ },
+ "pipeline": {
+  "prompts": "private"
  },
  "prices": {
   "AAPL": [
@@ -4667,7 +4675,7 @@
    "summary": "An all-stock deal pays you in shares whose price changes every day. A closer look at the ratio shows why that matters before you buy.",
    "url": "https://finnhub.io/api/news?id=23f7cb9eccf0d53d4171275ed0fd632fb5ef88295e7a4be0320c5d7791b312ca",
    "publishedAt": "2026-12-03T19:17:58+00:00",
-   "tone": -0.0,
+   "tone": 0.0,
    "toneLabel": "neutral",
    "tickers": [
     "TSLA"
@@ -12381,20 +12389,6 @@
    "impact": null
   },
   {
-   "id": "5ffcab154426",
-   "source": "Yahoo",
-   "headline": "UnitedHealth Group (UNH) Rises As Market Takes a Dip: Key Facts",
-   "summary": "UnitedHealth Group (UNH) closed at $359.25 in the latest trading session, marking a +2.47% move from the prior day.",
-   "url": "https://finnhub.io/api/news?id=c63e0e61a269226f765d3605b4aa8765167dbf422c5114190adade09b680617d",
-   "publishedAt": "2026-12-02T21:45:02+00:00",
-   "tone": 0.222,
-   "toneLabel": "positive",
-   "tickers": [
-    "UNH"
-   ],
-   "impact": null
-  },
-  {
    "id": "0dbb31d5acdf",
    "source": "Yahoo",
    "headline": "Why TSMC (TSM) Dipped More Than Broader Market Today",
@@ -12405,6 +12399,20 @@
    "toneLabel": "negative",
    "tickers": [
     "TSM"
+   ],
+   "impact": null
+  },
+  {
+   "id": "5ffcab154426",
+   "source": "Yahoo",
+   "headline": "UnitedHealth Group (UNH) Rises As Market Takes a Dip: Key Facts",
+   "summary": "UnitedHealth Group (UNH) closed at $359.25 in the latest trading session, marking a +2.47% move from the prior day.",
+   "url": "https://finnhub.io/api/news?id=c63e0e61a269226f765d3605b4aa8765167dbf422c5114190adade09b680617d",
+   "publishedAt": "2026-12-02T21:45:02+00:00",
+   "tone": 0.222,
+   "toneLabel": "positive",
+   "tickers": [
+    "UNH"
    ],
    "impact": null
   },
@@ -14277,51 +14285,6 @@
    }
   },
   {
-   "id": "d9764fd2b49f",
-   "source": "Yahoo",
-   "headline": "Does iPhone 18 Support Change The Bull Case For Anterix (ATEX)?",
-   "summary": "Anterix reported fiscal Q2 spectrum revenue of US$1.96 million and a net loss of US$4.99 million, while holding US$107.5 million in cash with no debt as of 30 September 2026. Support for Anterix Band 106 900 MHz spectrum in Apple's iPhone 18 models broadens device compatibility for private LTE networks serving critical infrastructure operators. The focus now turns to how Anterix's investment narrative evolves as iPhone 18 support for Band 106 influences its private broadband ecosystem. Scan...",
-   "url": "https://finnhub.io/api/news?id=ad54aecc811975dec72e519a440e5f41df47e3ec6ad83aa5d2bacb510ee3922c",
-   "publishedAt": "2026-12-02T18:12:42+00:00",
-   "tone": 0.035,
-   "toneLabel": "neutral",
-   "tickers": [
-    "AAPL"
-   ],
-   "impact": {
-    "summary": "Anterix (ATEX, not on the covered ticker list) reported fiscal Q2 spectrum revenue of US$1.96M, a net loss of US$4.99M, and US$107.5M in cash with no debt. The story says Apple's iPhone 18 models will support Anterix's Band 106 900 MHz spectrum, which broadens device compatibility for private LTE networks. Apple is the only covered company named.",
-    "model": "claude-haiku-5-5",
-    "effects": [
-     {
-      "ticker": "AAPL",
-      "direction": "up",
-      "confidence": "low",
-      "reason": "Adding Band 106 support to iPhone 18 models would extend device compatibility for private LTE networks, a small device-feature positive for Apple.",
-      "link": "direct",
-      "evidence": "The summary states that support for Anterix Band 106 900 MHz spectrum in Apple's iPhone 18 models broadens device compatibility for private LTE networks serving critical infrastructure operators.",
-      "counter": "Band support is a niche technical feature with little likely effect on iPhone demand or Apple's revenue, and the story is mainly about Anterix's business rather than Apple.",
-      "check": {
-       "status": "wrong",
-       "from": "2026-12-01",
-       "to": "2026-12-03",
-       "days": 2,
-       "stock": -1.24,
-       "market": 0.02,
-       "excess": -1.25,
-       "d1": {
-        "status": "flat",
-        "to": "2026-12-02",
-        "excess": -0.04
-       },
-       "d5": {
-        "status": "early"
-       }
-      }
-     }
-    ]
-   }
-  },
-  {
    "id": "c18fb885dfcd",
    "source": "Yahoo",
    "headline": "Bank of America resets Broadcom price target ahead of earnings",
@@ -14384,6 +14347,51 @@
         "status": "unscored",
         "to": "2026-12-02",
         "excess": -0.38
+       },
+       "d5": {
+        "status": "early"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "d9764fd2b49f",
+   "source": "Yahoo",
+   "headline": "Does iPhone 18 Support Change The Bull Case For Anterix (ATEX)?",
+   "summary": "Anterix reported fiscal Q2 spectrum revenue of US$1.96 million and a net loss of US$4.99 million, while holding US$107.5 million in cash with no debt as of 30 September 2026. Support for Anterix Band 106 900 MHz spectrum in Apple's iPhone 18 models broadens device compatibility for private LTE networks serving critical infrastructure operators. The focus now turns to how Anterix's investment narrative evolves as iPhone 18 support for Band 106 influences its private broadband ecosystem. Scan...",
+   "url": "https://finnhub.io/api/news?id=ad54aecc811975dec72e519a440e5f41df47e3ec6ad83aa5d2bacb510ee3922c",
+   "publishedAt": "2026-12-02T18:12:42+00:00",
+   "tone": 0.035,
+   "toneLabel": "neutral",
+   "tickers": [
+    "AAPL"
+   ],
+   "impact": {
+    "summary": "Anterix (ATEX, not on the covered ticker list) reported fiscal Q2 spectrum revenue of US$1.96M, a net loss of US$4.99M, and US$107.5M in cash with no debt. The story says Apple's iPhone 18 models will support Anterix's Band 106 900 MHz spectrum, which broadens device compatibility for private LTE networks. Apple is the only covered company named.",
+    "model": "claude-haiku-5-5",
+    "effects": [
+     {
+      "ticker": "AAPL",
+      "direction": "up",
+      "confidence": "low",
+      "reason": "Adding Band 106 support to iPhone 18 models would extend device compatibility for private LTE networks, a small device-feature positive for Apple.",
+      "link": "direct",
+      "evidence": "The summary states that support for Anterix Band 106 900 MHz spectrum in Apple's iPhone 18 models broadens device compatibility for private LTE networks serving critical infrastructure operators.",
+      "counter": "Band support is a niche technical feature with little likely effect on iPhone demand or Apple's revenue, and the story is mainly about Anterix's business rather than Apple.",
+      "check": {
+       "status": "wrong",
+       "from": "2026-12-01",
+       "to": "2026-12-03",
+       "days": 2,
+       "stock": -1.24,
+       "market": 0.02,
+       "excess": -1.25,
+       "d1": {
+        "status": "flat",
+        "to": "2026-12-02",
+        "excess": -0.04
        },
        "d5": {
         "status": "early"
@@ -18388,51 +18396,6 @@
    }
   },
   {
-   "id": "ce2aae52d6bb",
-   "source": "Yahoo",
-   "headline": "JPMorgan Launches Insights IQ: Can AI Drive Asset Management Growth?",
-   "summary": "JPM's Insights IQ gives advisors easier access to proprietary market research. Can the AI tool help attract assets and grow recurring management fees?",
-   "url": "https://finnhub.io/api/news?id=a591e9a1b6d00ef776957816a7c647d9bd8808401789799874b12598e2519e1f",
-   "publishedAt": "2026-12-02T14:15:00+00:00",
-   "tone": 0.186,
-   "toneLabel": "neutral",
-   "tickers": [
-    "JPM"
-   ],
-   "impact": {
-    "summary": "JPMorgan's new AI tool Insights IQ aims to give advisors easier access to its proprietary research, with the potential to attract assets and grow recurring management fees. The direct beneficiary is JPMorgan itself; the effect on other listed tickers is limited.",
-    "model": "claude-haiku-5-5",
-    "effects": [
-     {
-      "ticker": "JPM",
-      "direction": "up",
-      "confidence": "medium",
-      "reason": "Insights IQ could help JPMorgan attract advisor-channel assets and grow recurring asset management fees, a potential revenue boost.",
-      "link": "direct",
-      "evidence": "Headline and summary state JPM's Insights IQ gives advisors easier access to proprietary research and may help attract assets and grow recurring management fees.",
-      "counter": "The article only asks whether the tool will drive growth; adoption, asset flows, and fee impact are unproven, and market conditions could dominate asset levels.",
-      "check": {
-       "status": "wrong",
-       "from": "2026-12-01",
-       "to": "2026-12-03",
-       "days": 2,
-       "stock": -0.99,
-       "market": 0.02,
-       "excess": -1.0,
-       "d1": {
-        "status": "flat",
-        "to": "2026-12-02",
-        "excess": 0.33
-       },
-       "d5": {
-        "status": "early"
-       }
-      }
-     }
-    ]
-   }
-  },
-  {
    "id": "b5be8a761d9f",
    "source": "Yahoo",
    "headline": "Illumina secures expanded FDA approval for TruSight™ Oncology Comprehensive as a Companion Diagnostic for Eli Lilly's Retevmo®",
@@ -18468,6 +18431,51 @@
         "status": "right",
         "to": "2026-12-02",
         "excess": 2.47
+       },
+       "d5": {
+        "status": "early"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "ce2aae52d6bb",
+   "source": "Yahoo",
+   "headline": "JPMorgan Launches Insights IQ: Can AI Drive Asset Management Growth?",
+   "summary": "JPM's Insights IQ gives advisors easier access to proprietary market research. Can the AI tool help attract assets and grow recurring management fees?",
+   "url": "https://finnhub.io/api/news?id=a591e9a1b6d00ef776957816a7c647d9bd8808401789799874b12598e2519e1f",
+   "publishedAt": "2026-12-02T14:15:00+00:00",
+   "tone": 0.186,
+   "toneLabel": "neutral",
+   "tickers": [
+    "JPM"
+   ],
+   "impact": {
+    "summary": "JPMorgan's new AI tool Insights IQ aims to give advisors easier access to its proprietary research, with the potential to attract assets and grow recurring management fees. The direct beneficiary is JPMorgan itself; the effect on other listed tickers is limited.",
+    "model": "claude-haiku-5-5",
+    "effects": [
+     {
+      "ticker": "JPM",
+      "direction": "up",
+      "confidence": "medium",
+      "reason": "Insights IQ could help JPMorgan attract advisor-channel assets and grow recurring asset management fees, a potential revenue boost.",
+      "link": "direct",
+      "evidence": "Headline and summary state JPM's Insights IQ gives advisors easier access to proprietary research and may help attract assets and grow recurring management fees.",
+      "counter": "The article only asks whether the tool will drive growth; adoption, asset flows, and fee impact are unproven, and market conditions could dominate asset levels.",
+      "check": {
+       "status": "wrong",
+       "from": "2026-12-01",
+       "to": "2026-12-03",
+       "days": 2,
+       "stock": -0.99,
+       "market": 0.02,
+       "excess": -1.0,
+       "d1": {
+        "status": "flat",
+        "to": "2026-12-02",
+        "excess": 0.33
        },
        "d5": {
         "status": "early"
@@ -19112,11 +19120,40 @@
    "publishedAt": "2026-12-02T13:30:34+00:00",
    "tone": 0.005,
    "toneLabel": "neutral",
-   "tickers": [],
+   "tickers": [
+    "NVDA"
+   ],
    "impact": {
     "summary": "The headline and summary are a general market preview: mixed stock futures and Wall Street mourning Warren Buffett. They name no specific companies and describe no company-level event, so no listed tickers are clearly affected.",
     "model": "claude-haiku-5-5",
-    "effects": []
+    "effects": [
+     {
+      "ticker": "NVDA",
+      "direction": "mixed",
+      "confidence": "low",
+      "reason": "The story asks whether Nvidia can hold post-earnings gains but does not report results, guidance, or price moves, so the likely effect is uncertain.",
+      "link": "direct",
+      "evidence": "Headline and summary name Nvidia directly and ask whether its gains can hold after earnings.",
+      "counter": "Preview pieces like this are commentary rather than news, so they rarely move the stock on their own; the outcome depends on the earnings reaction and broader market conditions.",
+      "check": {
+       "status": "unscored",
+       "from": "2026-12-01",
+       "to": "2026-12-03",
+       "days": 2,
+       "stock": -3.74,
+       "market": 0.02,
+       "excess": -3.76,
+       "d1": {
+        "status": "unscored",
+        "to": "2026-12-02",
+        "excess": -2.98
+       },
+       "d5": {
+        "status": "early"
+       }
+      }
+     }
+    ]
    }
   },
   {
@@ -20270,51 +20307,6 @@
    }
   },
   {
-   "id": "bf6170efbb22",
-   "source": "Yahoo",
-   "headline": "FDA Accepts Pfizer’s Application for LITFULO for Adults with Nonsegmental Vitiligo",
-   "summary": "NEW YORK, December 02, 2026--Pfizer Inc. (NYSE: PFE) today announced that the U.S. Food and Drug Administration (FDA) has accepted the company’s supplemental application for LITFULO® (ritlecitinib) for the treatment of nonsegmental vitiligo (NSV) in adults. If approved, LITFULO would offer adults living with NSV a once-daily oral treatment option for an autoimmune disease that causes the skin to lose pigment.",
-   "url": "https://finnhub.io/api/news?id=8dd485ec95d5fa807c87fd8404f86b8baa8dfffec625a3feb3b81d6b43fec69b",
-   "publishedAt": "2026-12-02T11:45:00+00:00",
-   "tone": 0.797,
-   "toneLabel": "positive",
-   "tickers": [
-    "PFE"
-   ],
-   "impact": {
-    "summary": "FDA accepted Pfizer's supplemental application for LITFULO (ritlecitinib) to treat nonsegmental vitiligo in adults, a regulatory milestone that could expand the drug's indications if approved.",
-    "model": "claude-haiku-5-5",
-    "effects": [
-     {
-      "ticker": "PFE",
-      "direction": "up",
-      "confidence": "medium",
-      "reason": "Acceptance of a supplemental application opens a new indication for LITFULO, a potential revenue expansion for Pfizer if approved.",
-      "link": "direct",
-      "evidence": "FDA has accepted the company's supplemental application for LITFULO (ritlecitinib) for the treatment of nonsegmental vitiligo in adults.",
-      "counter": "Approval is not yet granted, the review could be lengthy or rejected, and the market opportunity may be modest relative to Pfizer's broader portfolio.",
-      "check": {
-       "status": "flat",
-       "from": "2026-12-01",
-       "to": "2026-12-03",
-       "days": 2,
-       "stock": 0.18,
-       "market": 0.02,
-       "excess": 0.16,
-       "d1": {
-        "status": "right",
-        "to": "2026-12-02",
-        "excess": 1.23
-       },
-       "d5": {
-        "status": "early"
-       }
-      }
-     }
-    ]
-   }
-  },
-  {
    "id": "8bfc3fb99e1f",
    "source": "Yahoo",
    "headline": "Lilly showcases growing hematology portfolio with new results for Jaypirca (pirtobrutinib) across CLL settings and updated data for first-in-class type II JAK2 inhibitor at 2026 ASH Annual Meeting",
@@ -20350,6 +20342,51 @@
         "status": "right",
         "to": "2026-12-02",
         "excess": 2.47
+       },
+       "d5": {
+        "status": "early"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "bf6170efbb22",
+   "source": "Yahoo",
+   "headline": "FDA Accepts Pfizer’s Application for LITFULO for Adults with Nonsegmental Vitiligo",
+   "summary": "NEW YORK, December 02, 2026--Pfizer Inc. (NYSE: PFE) today announced that the U.S. Food and Drug Administration (FDA) has accepted the company’s supplemental application for LITFULO® (ritlecitinib) for the treatment of nonsegmental vitiligo (NSV) in adults. If approved, LITFULO would offer adults living with NSV a once-daily oral treatment option for an autoimmune disease that causes the skin to lose pigment.",
+   "url": "https://finnhub.io/api/news?id=8dd485ec95d5fa807c87fd8404f86b8baa8dfffec625a3feb3b81d6b43fec69b",
+   "publishedAt": "2026-12-02T11:45:00+00:00",
+   "tone": 0.797,
+   "toneLabel": "positive",
+   "tickers": [
+    "PFE"
+   ],
+   "impact": {
+    "summary": "FDA accepted Pfizer's supplemental application for LITFULO (ritlecitinib) to treat nonsegmental vitiligo in adults, a regulatory milestone that could expand the drug's indications if approved.",
+    "model": "claude-haiku-5-5",
+    "effects": [
+     {
+      "ticker": "PFE",
+      "direction": "up",
+      "confidence": "medium",
+      "reason": "Acceptance of a supplemental application opens a new indication for LITFULO, a potential revenue expansion for Pfizer if approved.",
+      "link": "direct",
+      "evidence": "FDA has accepted the company's supplemental application for LITFULO (ritlecitinib) for the treatment of nonsegmental vitiligo in adults.",
+      "counter": "Approval is not yet granted, the review could be lengthy or rejected, and the market opportunity may be modest relative to Pfizer's broader portfolio.",
+      "check": {
+       "status": "flat",
+       "from": "2026-12-01",
+       "to": "2026-12-03",
+       "days": 2,
+       "stock": 0.18,
+       "market": 0.02,
+       "excess": 0.16,
+       "d1": {
+        "status": "right",
+        "to": "2026-12-02",
+        "excess": 1.23
        },
        "d5": {
         "status": "early"
@@ -20909,7 +20946,90 @@
     "UNH",
     "XOM"
    ],
-   "impact": null
+   "impact": {
+    "summary": "A listicle noting that Morgan Stanley, UnitedHealth and ExxonMobil each yield about 2.7%, the highest among Ken Fisher's largest holdings. It is a yield comparison with no new company-specific event, so any price effect is likely minimal.",
+    "model": "claude-haiku-5-5",
+    "effects": [
+     {
+      "ticker": "MS",
+      "direction": "mixed",
+      "confidence": "low",
+      "reason": "Morgan Stanley is named in the summary as sharing the 2.7% yield, but the article is not about its business and offers no new catalyst.",
+      "link": "indirect",
+      "evidence": "Summary lists Morgan Stanley alongside UnitedHealth and ExxonMobil as yielding 2.7%.",
+      "counter": "Morgan Stanley is not in the 'Companies named' list, and the mention is only a yield figure, so the story is unlikely to affect its stock.",
+      "check": {
+       "status": "unscored",
+       "from": "2026-12-01",
+       "to": "2026-12-03",
+       "days": 2,
+       "stock": -0.62,
+       "market": 0.02,
+       "excess": -0.64,
+       "d1": {
+        "status": "unscored",
+        "to": "2026-12-02",
+        "excess": 0.01
+       },
+       "d5": {
+        "status": "early"
+       }
+      }
+     },
+     {
+      "ticker": "UNH",
+      "direction": "mixed",
+      "confidence": "low",
+      "reason": "The article highlights UnitedHealth's 2.7% yield among Fisher's top holdings, which may draw some income-focused attention, but it reports no new fundamental news.",
+      "link": "direct",
+      "evidence": "Headline and summary name UNH as one of the three highest-yielding dividend stocks among Fisher's top holdings.",
+      "counter": "Yield comparisons are backward-looking and widely known, so the story is unlikely to move the stock; UnitedHealth's price is driven more by healthcare cost trends and earnings.",
+      "check": {
+       "status": "unscored",
+       "from": "2026-12-01",
+       "to": "2026-12-03",
+       "days": 2,
+       "stock": 3.53,
+       "market": 0.02,
+       "excess": 3.51,
+       "d1": {
+        "status": "unscored",
+        "to": "2026-12-02",
+        "excess": 2.49
+       },
+       "d5": {
+        "status": "early"
+       }
+      }
+     },
+     {
+      "ticker": "XOM",
+      "direction": "mixed",
+      "confidence": "low",
+      "reason": "The article notes ExxonMobil's 2.7% yield among Fisher's biggest positions, a modest signal for income investors with no new company event.",
+      "link": "direct",
+      "evidence": "Summary states ExxonMobil yields 2.7%, among the highest yields of Fisher Investments' biggest positions.",
+      "counter": "The mention of a 2.7% yield carries no new information, and Exxon's share price tracks oil prices and energy-sector sentiment far more than this listicle.",
+      "check": {
+       "status": "unscored",
+       "from": "2026-12-01",
+       "to": "2026-12-03",
+       "days": 2,
+       "stock": -0.46,
+       "market": 0.02,
+       "excess": -0.47,
+       "d1": {
+        "status": "unscored",
+        "to": "2026-12-02",
+        "excess": 0.61
+       },
+       "d5": {
+        "status": "early"
+       }
+      }
+     }
+    ]
+   }
   },
   {
    "id": "383550ebb360",

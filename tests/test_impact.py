@@ -77,11 +77,13 @@ def test_snapshot_round_trip_keeps_claude_results(tmp_path):
     market_row = "INSERT INTO price (ticker, day, close, open, high, low) VALUES ('SPY', '2023-11-13', 1, 1, 1, 1)"
     first.execute(market_row)  # the export refuses to run without market prices
     snapshot = build(first)
+    snapshot.pop("_marks")
 
     second = db.connect(tmp_path / "b.db")
     assert seed(second, snapshot) == {"stories": 1, "sentiment": 1, "impact": 1, "briefs": 1}
     second.execute(market_row)
     again = build(second)
+    again.pop("_marks")
     assert again["stories"] == snapshot["stories"]
     assert again["briefs"]["XOM"]["brief"] == "b" and again["briefs"]["XOM"]["hash"] == "h"
     # CVX is not named in the story, but Claude's read links it, so the site must know the company.
@@ -122,3 +124,26 @@ def test_export_refuses_without_market_prices(tmp_path):
 
     with pytest.raises(SystemExit):
         build(db.connect(tmp_path / "empty.db"))
+
+
+def test_archive_keeps_stories_that_leave_the_site(tmp_path, monkeypatch):
+    """Stories older than the site window stay in the archive and in the scorecard."""
+    from backend import archive, export_site_data
+    from backend.seed import seed_archive
+
+    conn = db.connect(tmp_path / "a.db")
+    conn.execute("INSERT INTO price (ticker, day, close, open, high, low) VALUES ('SPY', '2023-11-13', 1, 1, 1, 1)")
+    for n in range(5):
+        rows, _ = transform([{"headline": f"Boeing story number {n} about new jet orders", "datetime": 1700000000 + n,
+                              "source": "X", "summary": "", "url": "u"}])
+        db.upsert_news(conn, rows)
+    conn.commit()
+    monkeypatch.setattr(export_site_data, "MAX_STORIES", 2)
+    out = build(conn)
+    assert len(out["stories"]) == 2 and out["history"]["stories"] == 5
+
+    folder = tmp_path / "archive"
+    assert archive.write(conn, folder)["stories"] == 5
+    assert archive.write(conn, folder)["files_changed"] == 0  # unchanged data leaves the files alone
+    fresh = db.connect(tmp_path / "b.db")
+    assert seed_archive(fresh, archive.load(folder))["stories"] == 5

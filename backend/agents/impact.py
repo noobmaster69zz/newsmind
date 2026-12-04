@@ -57,6 +57,13 @@ def prompts() -> dict:
     raise FileNotFoundError("No prompts found: add backend/agents/prompts.json or set NEWSMIND_PROMPTS")
 
 
+def prompt_source() -> str:
+    """Which wording the pipeline would use, without revealing it: 'private' or 'example'."""
+    if os.environ.get("NEWSMIND_PROMPTS", "").strip() or (HERE / "prompts.json").exists():
+        return "private"
+    return "example"
+
+
 def _system() -> str:
     return prompts()["system"].format(companies=_company_table())
 
@@ -182,7 +189,8 @@ def _lines(rows) -> str:
 def _client():
     import anthropic  # imported lazily so tests and the site export never need the SDK
 
-    return anthropic.Anthropic()
+    # Retries back off on rate limits (429) and overloads; a busy run should slow down, not skip stories.
+    return anthropic.Anthropic(max_retries=6)
 
 
 def ask(client, prompt: str, schema: dict, max_tokens: int = 4000) -> dict | None:
@@ -226,7 +234,7 @@ def read_stories(conn, client, budget: int) -> int:
             return news_id, None
 
     done = 0
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         for news_id, result in pool.map(run, jobs):
             if not result:
                 continue
